@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depreciation Schedule Generator</title>
+<style>
+  :root {
+    --bg: #222;
+    --panel: #2b2b2b;
+    --border: #3f3f3f;
+    --text: #e8e8e8;
+    --muted: #9aa0a6;
+    --accent: #375a7f;
+    --accent-hover: #2c4864;
+    --info-bg: #1f3a4a;
+    --info-border: #2e5f7a;
+    --info-text: #8ad4ff;
+    --error-bg: #4a1f1f;
+    --error-border: #7a2e2e;
+    --error-text: #ff8a8a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.9rem;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .links a {
+    color: #8ecdf7;
+    text-decoration: none;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .links a:hover {
+    border-color: var(--accent);
+  }
+
+  .alert {
+    padding: 14px 16px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .alert-danger {
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    color: var(--error-text);
+  }
+
+  .alert-info {
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    color: var(--info-text);
+  }
+
+  .alert-info code {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  form {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .hint {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="file"] {
+    width: 100%;
+    background: #1b1b1b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  input::placeholder {
+    color: #6c6c6c;
+  }
+
+  button {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 13px;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--accent-hover);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Depreciation Schedule Generator</h1>
+    <p class="subtitle">Upload an Excel asset register and download the generated depreciation schedule report.</p>
+
+    <div class="links">
+      <a href="/docs/" target="_blank">API Docs</a>
+      <a href="/admin/" target="_blank">Jazzmin Admin</a>
+      <a href="/health/" target="_blank">Health Check</a>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="alert alert-info">
+      <strong>Required upload columns:</strong>
+      <code>No</code>, <code>Description</code>, <code>Account Code</code>, <code>Unit</code>,
+      <code>Purchase Date</code>, <code>Useful Life (in months)</code>, <code>Asset Amount</code>,
+      and <code>Depreciation Method</code>.
+      <div class="hint" style="margin-top: 8px;">Nothing you upload is stored — the file is processed in memory and the report is streamed straight back to you.</div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="field">
+        <label for="excel_file">Excel upload file (.xlsx)</label>
+        <input type="file" id="excel_file" name="excel_file" accept=".xlsx" required>
+      </div>
+
+      <div class="field">
+        <label for="client_name">Client Name</label>
+        <input type="text" id="client_name" name="client_name" placeholder="Example: Transit Pratama Utama">
+        <div class="hint">Leave blank if your upload file already has a Client Name column.</div>
+      </div>
+
+      <div class="field">
+        <label for="year">Report Year</label>
+        <input type="number" id="year" name="year" placeholder="Example: 2025" min="1900" max="2100">
+        <div class="hint">Leave blank if your upload file already has a Year column. If both are blank, the app uses the current year.</div>
+      </div>
+
+      <button type="submit">Generate Excel Report</button>
+    </form>
+  </div>
+</body>
+</html>
